@@ -1,0 +1,29 @@
+ridge_config: Ridgecentered_global_1980_2025_z100_area500000_watershed.yaml
+reference_budget_config: hotcoldRidge.yaml
+selection: annual NH ridges, grouped by the peak-day land-fraction threshold
+domain: {longitude_half_width: 30, latitude_half_width: 20, resolution_degrees: 1.25}
+budget:
+  processes: [CNVHR, LRGHR, VDFHR]
+  extra_tendency: Fh_div_column
+  peak_alignment: fixed peak-day tracking core centroid
+  heating: daily mean of the four 6-hour diagnostics, log-pressure interpolation, reference zero fill
+  profiles: spherical area-weighted latitude mean
+  displayed_minimum_pressure_hpa: 100
+instability:
+  lags_days: [-5, 7]
+  maps: peak-day fixed core-centered domain
+  time_series: area-weighted full daily watershed mask, tracked days only
+  climatology_directory: daily_climatology_1980_2025
+weighting: equal event weighting
+end_precipitation:
+  lags_days: [1, 5]
+  center: fixed end-day tracking core centroid
+  daily_source_directory: precipitation_daily_climatology_1980_2025
+  climatology_period: {start: '1980-01-01', end: '2025-12-31'}
+  accumulation: trailing five-day total including the window end date
+  climatology_match: unsmoothed month and day of the window endpoint
+  scatter_domain: {longitude_offsets: [-30, 0], latitude_offsets: [-20, 0]}
+  seasons: MJJAS and NDJFM by peak date
+end_precipitation_scatter:
+  lags_days: [1, 7]
+  domain: {longitude_half_width: 20, latitude_half_width: 20}

@@ -1,0 +1,16 @@
+reference: https://doi.org/10.1038/s43247-024-01784-y
+baseline_config: AGUA_analysis_eulerian_temperature.yaml
+pressure_hpa: [650, 750, 850, 950]
+surface_pressure_threshold_hpa: [700, 800, 900]
+vertical_stencil_hpa:
+  650: [600, 650, 700]
+  750: [700, 750, 775]
+  850: [825, 850, 875]
+  950: [925, 950, 975]
+surface_pressure: trapezoid average of analysis over 00–00 UTC
+derivative_fallback: second-order stencil using the two nearest available levels above when the lower neighbor is underground
+selection: most near-surface valid level at or above the nominal Tian pressure
+climatology: independent 1980–2025 pools at each pressure level; apply common daily level after subtracting the baseline
+source_vertical_term: pressure-coordinate vertical advection plus compression using actual pressure p in the compressional term
+figure_subdirectory: Tian2024_surface_pressure_levels
+suffix: Tian2024_ps_levels

@@ -1,0 +1,24 @@
+# One complete BlockingLWA experiment. Name identifies the configuration.
+name: BlockingLWA_daily_AS_1980_2025
+dataset_config: ../datasets/jra3q.yaml
+# Always diagnose both hemispheres from native 6-hourly Z500; save daily LWA.
+time:
+  start: "1980-01-01"
+  end: "2025-12-31"
+processing:
+  s0_workers: 32  # Concurrent monthly CDO extractions per hemisphere job.
+  workers: 32
+  output_root: /glade/derecho/scratch/yanjunhu/BHWT/data/BlockingLWA
+# Results: output_root/dataset_region_start_end_timeresolution_spatialresolution_season/.
+blocking:
+  duration: 5
+  lon_width: 15
+  percentile: 50
+  peak_group_degrees: 54
+  peak_distance_degrees: 5
+seeding:
+  duration: 3
+  lon_width: 10
+  percentile: 40
+  peak_group_degrees: 54
+  peak_distance_degrees: 5

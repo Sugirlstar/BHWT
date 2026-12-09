@@ -1,0 +1,22 @@
+#!/bin/bash -l
+#PBS -N lwa_NH
+#PBS -A UPUR0028
+#PBS -q casper@casper-pbs
+#PBS -l select=1:ncpus=32:mem=64GB
+#PBS -l walltime=12:00:00
+set -euo pipefail
+module reset
+code_root="$(realpath "${BHWT_CODE_ROOT:-${PBS_O_WORKDIR:-$PWD}}")"
+while [[ ! -d "$code_root/config/variations" ]]; do
+    if [[ "$code_root" == / ]]; then
+        printf '%s\n' 'Set BHWT_CODE_ROOT to the public code repository or submit from within it.' >&2
+        exit 1
+    fi
+    code_root="$(dirname "$code_root")"
+done
+cd "$code_root/BlockingLWA"
+config=${CONFIG:-../config/variations/BlockingLWA_daily_AS_1980_2025.yaml}
+workers=$(awk '$1 == "workers:" {print $2; exit}' "$config")
+workers=$((workers < 32 ? workers : 32))
+export HEMISPHERE=NH
+bash runflow.sh S1 --config "$config" --workers "$workers"

@@ -1,0 +1,105 @@
+name: HWcentered_SOM2x3_lon30lat20_fourclasses
+input:
+  NH_heatwave_config: Heatwave_NH_daily_MJJAS_1980_2025.yaml
+  SH_heatwave_config: Heatwave_SH_daily_NDJFM_1980_2025.yaml
+  t2m_anomaly: /glade/derecho/scratch/yanjunhu/BHWT/CaseStudy/JRA3Q_global_19800101_20251231_daily_1p25deg_AS/t2m_anomaly_JRA3Q_global_19800101_20251231_daily_1p25deg_AS.nc
+  z_anomaly: /glade/derecho/scratch/yanjunhu/BHWT/preprocessing/JRA3Q_19800101_20251231_daily_1p25deg_AS/Z_anomaly_JRA3Q_19800101_20251231_daily_1p25deg_AS.nc
+  dataset_config: ../datasets/HWcentered_anomalies.yaml
+peak:
+  day: maximum_area_integrated_temperature_exceedance_I
+  center: exceedance_only_weighted_spherical_centroid
+  ties: earliest_day
+  earth_radius_km: 6371
+windows:
+- longitude_half_width: 30
+  latitude_half_width: 20
+sampling:
+  resolution_degrees: 1.25
+  pressure_hpa: 500
+  longitude: periodic
+  poles: reflect_latitude_and_shift_longitude_180
+  hemisphere_models: separate
+  orientation: geographic_north_up_both_hemispheres
+som:
+  rows: 2
+  columns: 3
+  algorithm: batch_gaussian_neighborhood
+  topology: rectangular_nonperiodic
+  epochs: 150
+  sigma_initial: 2.0
+  sigma_final: 0.5
+  initialization: random_distinct_event_patterns
+  seed: 42
+  distance: euclidean
+  spatial_weighting: uniform_gridpoints
+  normalization: single_global_rms_scale_no_event_standardization
+  event_weighting: equal
+output:
+  root: /glade/derecho/scratch/yanjunhu/BHWT/HWcentered
+  figure_root: figs/HWcentered
+input_domain_topology:
+  rows: 3
+  columns: 3
+reuse_event_table: true
+classes:
+  SWridge:
+  - 3
+  weak:
+  - 1
+  - 2
+  - 4
+  ridgeC:
+  - 6
+  NWridge:
+  - 5
+classification:
+  file: classification_lonpm30_latpm20_som2x3.csv
+  mapping: NH:1,2,4 weak;3 SWridge;5 NWridge;6 ridgeC. SH:1,4 westridge;2 NEtrough;5
+    NWridge;3,6 weak. Original amplitude-preserving lon30lat20 SOM.
+composite:
+  longitude_half_width: 30
+  latitude_half_width: 20
+  day_offsets:
+  - -4
+  - -3
+  - -2
+  - -1
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  center: fixed I-peak-day exceedance-only weighted spherical centroid
+  event_weighting: equal
+  hovmoller_latitude_average: per-event spherical-area-weighted across full +/-20deg
+    latitude, then equal-event composite
+  missing: error; all event-day fields required
+  north_america:
+    west: 200
+    east: 310
+    south: 25
+    north: 75
+statistics:
+  duration: event duration in days
+  Tanomaly: peak-day area-weighted mean T2m anomaly (K)
+  coverage: peak-day spherical HW footprint area (km2)
+  blocking_overlap: lifetime mean of daily area(HW intersection union(all blocking
+    types))/area(HW)
+  day_weighting: equal
+  zero_overlap_days: included as zero
+  blocking_types: all
+hemispheres:
+- NH
+- SH
+hemisphere_classes:
+  SH:
+    NEtrough:
+    - 2
+    weak:
+    - 3
+    - 6
+    westridge:
+    - 1
+    - 4
+    NWridge:
+    - 5

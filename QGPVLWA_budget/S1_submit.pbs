@@ -1,0 +1,27 @@
+#!/bin/bash -l
+#PBS -N qgpvlwa_full
+#PBS -A UPUR0028
+#PBS -q casper@casper-pbs
+#PBS -l select=1:ncpus=33:mem=128GB
+#PBS -l walltime=12:00:00
+
+set -euo pipefail
+module reset
+code_root="$(realpath "${BHWT_CODE_ROOT:-${PBS_O_WORKDIR:-$PWD}}")"
+while [[ ! -d "$code_root/config/variations" ]]; do
+    if [[ "$code_root" == / ]]; then
+        printf '%s\n' 'Set BHWT_CODE_ROOT to the public code repository or submit from within it.' >&2
+        exit 1
+    fi
+    code_root="$(dirname "$code_root")"
+done
+cd "$code_root/QGPVLWA_budget"
+# Each job owns a separate date range and output directory.
+: "${PART:?Submit with S1_submit_all.sh or provide PART, START and END}"
+: "${START:?Missing START}"
+: "${END:?Missing END}"
+echo "Start: $(date -Is) on $(hostname); part ${PART}: ${START} to ${END}"
+/usr/bin/time -p bash S1_run.sh \
+  --start "$START" --end "$END" --workers 32 --max-hours 11 \
+  --output "/glade/derecho/scratch/yanjunhu/BHWT/data/parts/part_${PART}"
+echo "End: $(date -Is)"

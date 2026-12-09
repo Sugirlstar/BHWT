@@ -1,0 +1,22 @@
+#!/bin/bash -l
+#PBS -N theta_Fh_decomp
+#PBS -A UPUR0028
+#PBS -q casper@casper-pbs
+#PBS -l select=1:ncpus=17:mem=64GB
+#PBS -l walltime=12:00:00
+set -euo pipefail
+module reset
+code_root="$(realpath "${BHWT_CODE_ROOT:-${PBS_O_WORKDIR:-$PWD}}")"
+while [[ ! -d "$code_root/config/variations" ]]; do
+    if [[ "$code_root" == / ]]; then
+        printf '%s\n' 'Set BHWT_CODE_ROOT to the public code repository or submit from within it.' >&2
+        exit 1
+    fi
+    code_root="$(dirname "$code_root")"
+done
+cd "$code_root/QGPVLWA_budget"
+if [[ -n "${PILOT_DATE:-}" ]]; then
+ /glade/u/apps/opt/conda/envs/npl/bin/python -u S5_theta_Fh_decomposition.py --date "$PILOT_DATE"
+else
+ /glade/u/apps/opt/conda/envs/npl/bin/python -u S5_theta_Fh_decomposition.py --year "$YEAR" --workers 16
+fi

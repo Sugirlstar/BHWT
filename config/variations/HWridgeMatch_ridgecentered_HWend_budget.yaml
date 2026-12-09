@@ -1,0 +1,97 @@
+name: HWridgeMatch_ridgecentered_HWend_budget_current_fourclasses
+input:
+  matching_config: HWridgeMatch_current_fourclasses.yaml
+  matching_variant: strict_lon15_lat10
+  raw_dataset_config: ../datasets/jra3q.yaml
+  t2m_anomaly: /glade/derecho/scratch/yanjunhu/BHWT/CaseStudy/JRA3Q_global_19800101_20251231_daily_1p25deg_AS/t2m_anomaly_JRA3Q_global_19800101_20251231_daily_1p25deg_AS.nc
+  z500_anomaly: /glade/derecho/scratch/yanjunhu/BHWT/preprocessing/JRA3Q_19800101_20251231_daily_1p25deg_AS/Z_anomaly_JRA3Q_19800101_20251231_daily_1p25deg_AS.nc
+  budget_root: /glade/derecho/scratch/yanjunhu/BHWT/data
+  budget_period: '19800101_20251231'
+selection:
+  NH_classes:
+  - SWridge
+  - ridgeC
+  - NWridge
+  SH_classes:
+  - NEtrough
+  - westridge
+  - NWridge
+  class_display:
+    ridgeC: RidgeC
+  matched_only: true
+  quality_filter: none; retain open-ended, ambiguous and suspicious matched episodes
+alignment:
+  day0: HW end date
+  spatial_origin: hw_peak_centroid
+  center_motion: fixed at all lags
+  lifecycle: use current lifecycle mapping; do not truncate requested lags to episode
+    lifetime
+  day_offsets:
+  - -5
+  - -4
+  - -3
+  - -2
+  - -1
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  temporal_reference: hw_end_date
+  composite_center: hw_peak_centroid
+domain:
+  longitude_half_width: 30
+  latitude_half_width: 20
+  resolution_degrees: 1.25
+  longitude: periodic
+  poles: existing HWcentered sampler; reflect latitude and shift longitude 180 degrees
+  orientation: geographic north up in both hemispheres
+sampling:
+  input_heating_frequency: four 6-hourly archive labels per day, 00/06/12/18 UTC
+  budget_frequency: existing daily means of independently diagnosed six-hourly tendencies
+  calculation_frequency: daily event-lag patches
+  output_frequency: class and relative day
+  native_heating_levels: 45 pressure levels
+  vertical_coordinate: existing QGPVLWA_budget 47 pseudoheight levels, 1-47 km
+  heating_interpolation: existing MetPy log_interpolate_1d in pressure; precompute
+    its linear weights
+  heating_missing: fill native heating NaNs with zero before interpolation, matching
+    existing budget; save fill fractions
+  budget_missing: retain NaNs and record valid weights/coverage; never replace with
+    zero
+  latlon: existing full-column density weights, no valid-level renormalization
+  lonheight: per-anchor spherical cell-area mean across the full +/-20deg latitude
+    window, then family-weighted composite
+  LWA: existing QGPV-based LWA_column in m/s, not Z500-based LWA in m2
+  complete_context: Exclude associations whose peak +/-5 or end +/-5 exceeds 1980-2025;
+    same cohort and recomputed family weights across alignments; full matching catalogue
+    retained
+weighting:
+  unit: ridge_family_id within each hemisphere/class
+  HW_weight: inverse number of matched HW associations in that hemisphere/class/family
+  identical_anchors: collapse same family/date/center and sum their weights
+  missing: weighted mean over valid samples per output point; save denominator and
+    fraction of expected weight
+processes:
+- CNVHR
+- LRGHR
+- VDFHR
+dynamical_term:
+  variable: Fh_div_column
+  interpretation: existing lower-boundary eddy heat-flux convergence formula
+  dimensions: lat-lon only; no separate heating rate or artificial vertical profile
+  plotting: same existing term as fourth panel in all four diagnostic figures
+units:
+  heating: K day-1
+  tendencies: m s-1 day-1; multiply existing m s-2 by 86400
+  LWA: m s-1
+  t2m_anomaly: K
+  z500_anomaly: m
+output:
+  root: /glade/derecho/scratch/yanjunhu/BHWT/.HWridgeMatch_rebuild_context
+  directory: JRA3Q_19800101_20251231_daily_1p25deg_AS
+  figure_root: figs/.HWridgeMatch_rebuild
+  years:
+    first: 1980
+    last: 2025

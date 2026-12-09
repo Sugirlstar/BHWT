@@ -1,0 +1,17 @@
+id: jra3q
+name: JRA-3Q geopotential height
+input:
+  root: /gdex/data/d640000
+resolution: {lon: 1.25, lat: 1.25}
+coordinates: {time: time, level: pressure_level, lat: lat, lon: lon}
+# Source: NCAR GDEX d640000, native global 1.25-degree pressure-level analysis.
+# Six-hourly instantaneous geopotential height; retain all 45 native levels.
+variables:
+  anl_p125_hgt:  # Geopotential height, all 45 native pressure levels
+    group: anl_p125
+    code: "0_3_5"
+    grid: ll125
+    variable: hgt-pres-an-ll125
+    file_pattern: "anl_p125/*/jra3q.anl_p125.0_3_5.hgt-pres-an-ll125.*.nc"
+    units: "gpm"
+    outputname: "Z"

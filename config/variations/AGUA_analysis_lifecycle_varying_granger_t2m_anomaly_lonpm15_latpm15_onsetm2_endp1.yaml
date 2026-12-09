@@ -1,0 +1,30 @@
+output_directory: displacement
+flat_output_prefix: granger_
+cohort: 2538 archived heatwave-matched NH ridges with a peak strictly inside the tracked lifecycle
+temperature_source_config: hotcoldRidge.yaml
+temperature: JRA-3Q daily T2m minus 1980–2025 calendar-day climatology, centered 15-day window
+box_half_width_degrees: 15
+box_sampling: spherical area-weighted native box fixed at peak-day core centroid
+input_frequency: daily
+calculation_frequency: native daily lags and normalized target-day coordinates
+output_frequency: coefficients and local R² evaluated on a 0.02 normalized-lifecycle grid
+days_before_onset: 2
+days_after_termination: 1
+common_targets_from_onset: true
+lag_orders: [1, 2]
+event_weighting: each event has unit total weight across eligible target days within each fit
+archive_policy: unavailable archive days remain missing, both lag orders use identical onset through end+1 targets with two consecutive in-archive lag days
+spline_degree: 3
+spline_interior_knots:
+  interior_peak: [-0.5, 0, 0.5]
+fixed_effects: peak calendar month and spline intercept shared by both models
+evaluation_step: 0.02
+local_kernel: Epanechnikov
+local_bandwidth: 0.20
+bootstrap_replicates: 1999
+bootstrap_seed: 20261207
+bootstrap_cluster: onset calendar year, paired across directions and full/restricted fits
+confidence_interval: pointwise 95 percent percentile year-block bootstrap
+ridge_source_config: Ridgecentered_global_1980_2025_z100_area500000_watershed.yaml
+lwa_source_config: AGUA_analysis_NH_peak_t2m.yaml
+cohort_catalogue: granger_interior_peak_events.nc

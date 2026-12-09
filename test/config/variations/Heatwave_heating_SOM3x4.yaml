@@ -1,0 +1,50 @@
+name: Heatwave_process_specific_diabatic_heating_SOM3x4
+input:
+  dataset_config: ../datasets/jra3q.yaml
+  peak_root: /glade/derecho/scratch/yanjunhu/BHWT/HWcentered
+  t2m_anomaly: /glade/derecho/scratch/yanjunhu/BHWT/CaseStudy/JRA3Q_global_19800101_20251231_daily_1p25deg_AS/t2m_anomaly_JRA3Q_global_19800101_20251231_daily_1p25deg_AS.nc
+  heating_root: /gdex/data/d640000
+  variables:
+  - name: vdfhr6have-pres-fc-ll125
+    pattern: fcst_phyp125/{month}/*vdfhr6have*.nc
+  - name: cnvhr6have-pres-fc-ll125
+    pattern: fcst_phyp125/{month}/*cnvhr6have*.nc
+  - name: lrghr6have-pres-fc-ll125
+    pattern: fcst_phyp125/{month}/*lrghr6have*.nc
+  - name: ttswr6have-pres-fc-ll125
+    pattern: fcst_phyp125/{month}/*ttswr6have*.nc
+  - name: ttlwr6have-pres-fc-ll125
+    pattern: fcst_phyp125/{month}/*ttlwr6have*.nc
+sampling:
+  day: existing maximum_area_weighted_mean_t2m_anomaly_day
+  time: mean of 00/06/12/18 UTC archive labels; six-hour forecast averages; no time-bound
+    shift
+  vertical: all 45 native pressure levels, descending hPa, no interpolation
+  units: K day-1
+  footprint: all event_id gridpoints on maximum day
+  core: highest ceil(0.25*N) T2m anomaly gridpoints; stable flattened-grid tie breaking
+  area_weighting: exact spherical cell_area from heatwave catalogue
+  missing: common valid support across 5 source processes and all four times at each
+    pressure; renormalize area weights; no zero imputation
+  incomplete_profile: keep record, SOM node 0 and invalid flag if any pressure/process
+    is unavailable
+scaling:
+  method: one RMS per process, averaged equally over four groups using valid events
+    and all levels; divide without centering
+  scope: shared across NH/SH and footprint/core; original >=1e6 km2 threshold only
+  preserve: vertical shape and signs; no eventwise or levelwise standardization
+som:
+  rows: 3
+  columns: 4
+  epochs: 150
+  sigma_initial: 2.0
+  sigma_final: 0.5
+  seed: 42
+  initialization: random_distinct_events
+  algorithm: batch_gaussian_neighborhood
+  topology: rectangular_nonperiodic
+  event_weighting: equal
+output:
+  root: /glade/derecho/scratch/yanjunhu/BHWT/Heatwave
+  figure_root: test/figs/Heatwave
+catalogue: minimum_area_km2 >= 1000000 only

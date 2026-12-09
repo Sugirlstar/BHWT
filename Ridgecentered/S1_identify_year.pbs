@@ -1,0 +1,21 @@
+#!/bin/bash -l
+#PBS -N ridge_objects
+#PBS -A UPUR0028
+#PBS -q casper@casper-pbs
+#PBS -l select=1:ncpus=1:mem=8GB
+#PBS -l walltime=04:00:00
+#PBS -j oe
+set -euo pipefail
+code_root="$(realpath "${BHWT_CODE_ROOT:-${PBS_O_WORKDIR:-$PWD}}")"
+while [[ ! -d "$code_root/config/variations" ]]; do
+    if [[ "$code_root" == / ]]; then
+        printf '%s\n' 'Set BHWT_CODE_ROOT to the public code repository or submit from within it.' >&2
+        exit 1
+    fi
+    code_root="$(dirname "$code_root")"
+done
+cd "$code_root/Ridgecentered"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+export PROJ_DATA=/glade/u/apps/opt/conda/envs/npl/share/proj
+ridge_year="${RIDGE_YEAR:-$((1980+PBS_ARRAY_INDEX))}"
+/glade/u/apps/opt/conda/envs/npl/bin/python -Bu S1_identify_year.py --year "$ridge_year"

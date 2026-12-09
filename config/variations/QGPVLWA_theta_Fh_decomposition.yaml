@@ -1,0 +1,61 @@
+name: QGPVLWA_theta_Fh_decomposition
+input:
+  raw_dataset_config: ../datasets/jra3q.yaml
+  original_budget_root: /glade/derecho/scratch/yanjunhu/BHWT/data
+  original_period: '19800101_20251231'
+  composite_config: HWridgeMatch_ridgecentered_HWend_budget.yaml
+time: {start: '1980-01-01', end: '2025-12-31'}
+reference:
+  algorithm: existing upstream budget_Merra2_analysis QGPV, equivalent-latitude qref and direct_solver
+  pseudoheight_m: {bottom: 0, top: 48000, spacing: 1000}
+  scale_height_m: 7000
+  reference_boundary_degrees: 2.5
+  boundary_condition: 1
+  missing_UVT: error, matching original production budget
+climatology:
+  baseline_start: '1980-01-01'
+  baseline_end: '2025-12-31'
+  group: month-day mapped to leap-year 2000 dayofyear, 366 slots
+  leap_day: February 29 separate, never mix leap-year day numbers after February
+  input: interpolated actual potential temperature, no zonal-mean removal
+  daily_mean: equal average of 00/06/12/18 instantaneous analyses
+  time_mean: equal weight per available year on each calendar date
+  smoothing: none
+  diurnal: single daily climatology applied to all four subdaily samples
+sampling:
+  input_frequency: six-hour instantaneous U/V/T analyses at 00/06/12/18 UTC
+  reference_calculation_frequency: six-hourly, before any temporal averaging
+  saved_state_frequency: six-hourly
+  saved_tendency_frequency: daily mean of four independently diagnosed samples
+  state_variables: [theta_prime, tref, delta_theta, theta_clim_minus_tref]
+  state_units: K
+  theta_prime: theta - theta_ref
+  delta_theta: theta - theta_clim
+  theta_clim_minus_tref: theta_clim - theta_ref
+  state_heights: all 49 levels 0-48 km, boundaries retained for exact lower-boundary formula
+  valid_budget_heights: 47 interior levels 1-47 km
+  tref_shape: time,height_full,lat; zonally symmetric, no redundant longitude dimension
+  tendency_variables: [Fh1_div, Fh2_div, Fh1_div_column, Fh2_div_column]
+  tendency_units: m s-2
+  Fh1: original eddy_heat_flux operator acting on v*(theta-theta_clim)
+  Fh2: same operator acting on v*(theta_clim-theta_ref)
+  denominator: same instantaneous hemispheric mean potential-temperature static stability as original budget
+  missing_reference: retain equatorial reference-state NaNs, common validity mask for both Fh components
+  column: preserve upstream separate lower-boundary formula, not a column mean of Fh_div
+  reconstruction: theta_prime=delta_theta+theta_clim_minus_tref; Fh1+Fh2=original Fh at each snapshot and daily mean
+output:
+  root: /glade/derecho/scratch/yanjunhu/BHWT/QGPVLWA_budget/theta_Fh_decomposition
+  state_scope: JRA3Q_19800101_20251231_6hourly_1p25deg_AS
+  climatology_scope: JRA3Q_19800101_20251231_daily_1p25deg_AS
+  figure_root: figs/HWridgeMatch
+  compression_level: 4
+  state_dtype: float32
+  tref_dtype: float64
+  climatology_dtype: float64
+validation:
+  theta_identity_atol_K: 1.0e-10
+  Fh_identity_rtol: 1.0e-10
+  Fh_identity_atol: 1.0e-12
+  original_daily_Fh_rtol: 2.0e-5
+  original_daily_Fh_atol: 5.0e-10
+  expected_day_count: 16802

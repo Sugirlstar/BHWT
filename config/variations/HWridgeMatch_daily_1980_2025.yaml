@@ -1,0 +1,86 @@
+name: HWridgeMatch_current_fourclasses
+input:
+  classification_config: HWcentered_SOM2x3_fourclasses.yaml
+  hwcentered_root: /glade/derecho/scratch/yanjunhu/BHWT/HWcentered
+  z500_anomaly: /glade/derecho/scratch/yanjunhu/BHWT/preprocessing/JRA3Q_19800101_20251231_daily_1p25deg_AS/Z_anomaly_JRA3Q_19800101_20251231_daily_1p25deg_AS.nc
+  pressure_hpa: 500
+  budget_root: /glade/derecho/scratch/yanjunhu/BHWT/data
+  budget_source: QGPVLWA_budget/S1_calculate.py
+  dataset_config: ../datasets/HWcentered_anomalies.yaml
+selection:
+  NH_classes:
+  - SWridge
+  - ridgeC
+  - NWridge
+  SH_classes:
+  - NEtrough
+  - westridge
+  - NWridge
+  include_weak: false
+  hw_area_km2: 1000000
+  hemispheres:
+  - NH
+  - SH
+candidate_domain:
+  longitude_half_width: 30
+  latitude_half_width: 20
+maxima:
+  minimum_anomaly_m: 0
+  comparison: strictly_positive
+  neighborhood: 8
+  plateau: one marker per connected flat maximum; deterministic first ascending latitude/longitude
+  longitude: periodic
+  search_domain_neighbors: global field, not cropped-domain edges
+footprint:
+  method: watershed on negative anomaly within strictly positive anomaly mask
+  connectivity: 8
+  periodic_longitude: tripled global field, central longitude copy retained
+matching:
+  nearest: great_circle_angular_distance
+  longitude_displacement: shortest_wrapped_difference
+  comparison: strict_less_than
+  nearest_before_thresholds: true
+  no_gap: true
+  anchor: both neighbors independently relative to Day0 candidate
+  candidate_order: descending Day0 anomaly; tied markers ascending latitude/longitude
+lifecycle:
+  intensity: daily Z500 anomaly at the tracked trajectory center, in m
+  smoothing: none
+  minimum: interior temporal minimum strictly lower than both neighboring unequal
+    values
+  plateau: one minimum represented by the earlier midpoint; adjacent episodes both
+    include the complete flat bottom
+  near_minimum_days: 0
+  interval: nearest consecutive minima enclosing HW peak; include both boundary minima
+  near_minimum_selection: compare the two adjacent intervals only when HW peak lies
+    on a minimum or flat bottom
+  overlap: inclusive calendar-day intersection with the complete HW start/end dates
+  overlap_ties: prefer containing HW peak, then nearest episode peak date, then earliest
+    interval; flag ties
+  open_ends: retain original continuous-track endpoint when no bounding minimum exists
+  deduplication: after selecting the lifecycle; retained shared minimum endpoints
+    also join conservative families
+variants:
+- name: strict_lon15_lat10
+  longitude_threshold: 15
+  latitude_threshold: 10
+- name: baseline_lon18_lat13p5
+  longitude_threshold: 18
+  latitude_threshold: 13.5
+quality:
+  displacement_warning_fraction: 0.8
+  absolute_intensity_jump_m: 75
+  fractional_intensity_jump: 0.5
+  near_tie_distance_ratio: 1.2
+  weak_flag_anomaly_m: 10
+  warn_if_long_track_days: 60
+  diagnostic_only: true
+deduplication:
+  ridge_id: identical ordered date/maximum_id tracks
+  ridge_family_id: connected tracks sharing at least one exact date/maximum_id
+  independent_sampling_unit: ridge_family_id
+  shared_nonidentical_tracks: retain all paths and flag ambiguity; do not splice them
+output:
+  root: /glade/derecho/scratch/yanjunhu/BHWT/.HWridgeMatch_rebuild
+  directory: JRA3Q_19800101_20251231_daily_1p25deg_AS
+  figure_root: figs/.HWridgeMatch_rebuild

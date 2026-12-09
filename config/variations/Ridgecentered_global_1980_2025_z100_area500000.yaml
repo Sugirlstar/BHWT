@@ -1,0 +1,34 @@
+name: Ridgecentered_global_1980_2025_z100_area500000
+input:
+  dataset_config: ../datasets/jra3q_geopotential_height.yaml
+  raw_root: /gdex/data/d640000/anl_p125
+  variable: hgt-pres-an-ll125
+  pressure_hpa: 500
+  daily_hours_utc: [0, 6, 12, 18]
+time: {start: '1980-01-01', end: '2025-12-31'}
+resolution: {lat: 1.25, lon: 1.25}
+identification:
+  threshold_gpm: 100.0
+  core_drop_gpm: 20.0
+  connectivity: 8
+  strict_eight_neighbor_maximum: false
+  average_local_maxima_per_area: true
+  core_floor_at_area_threshold: true
+  minimum_daily_area_km2: 500000.0
+  minimum_duration_days: 4
+  maximum_longitude_displacement_deg: 10.0
+  minimum_overlap_gridpoints: 1
+  centroid_weights: anomaly_times_spherical_cell_area
+  earth_radius_km: 6371.0
+  peak_metric: maximum_eddy_anomaly_gpm
+  peak_ties: earliest_day
+  matching: one_to_one_maximum_overlap_then_minimum_longitude_displacement
+selection:
+  NH: {months: [5, 6, 7, 8, 9]}
+  SH: {months: [11, 12, 1, 2, 3]}
+  equator: NH
+  season_year: SH_Nov_Dec_assigned_to_following_Jan_year
+output:
+  root: /glade/derecho/scratch/yanjunhu/BHWT/Ridgecentered
+  directory: JRA3Q_19800101_20251231_daily_1p25deg_AS_z100_area500000
+review: {context_days_before: 2, context_days_after: 2, seed: 20261102, events_per_hemisphere: 30, figure_root: test/figs/Ridgecentered}

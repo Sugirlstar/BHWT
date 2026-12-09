@@ -1,0 +1,12 @@
+ridge_heatwave_config: AGUA_analysis_ridge_heatwave_frequency.yaml
+reference_config: AGUA_analysis_NH_peak_t2m.yaml
+region: NH
+peak_months: [5, 6, 7, 8, 9]
+lag_days: [-8, 12]
+center: fixed peak-day ridge core centroid
+box_half_width_degrees: {lon: 10, lat: 10}
+box_edges: left inclusive, right exclusive; native grid cell centers with periodic longitude
+daily_reduction: spherical grid-cell area mean
+composite_reduction: equal weight per ridge event
+heatwave_coverage: percentage of the box covered by any Northern Hemisphere summer heatwave on the sampled day
+heatwave_group_lag_days: [-8, 10]

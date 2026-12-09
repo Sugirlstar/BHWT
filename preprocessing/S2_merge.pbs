@@ -1,0 +1,22 @@
+#!/bin/bash -l
+#PBS -N merge_Z_anomaly
+#PBS -A UPUR0028
+#PBS -q casper@casper-pbs
+#PBS -l select=1:ncpus=1:mem=16GB
+#PBS -l walltime=12:00:00
+set -euo pipefail
+module reset
+module load cdo/2.5.2
+code_root="$(realpath "${BHWT_CODE_ROOT:-${PBS_O_WORKDIR:-$PWD}}")"
+while [[ ! -d "$code_root/config/variations" ]]; do
+    if [[ "$code_root" == / ]]; then
+        printf '%s\n' 'Set BHWT_CODE_ROOT to the public code repository or submit from within it.' >&2
+        exit 1
+    fi
+    code_root="$(dirname "$code_root")"
+done
+cd "$code_root/preprocessing"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+export MPI4PY_RC_INITIALIZE=0 PYTHONDONTWRITEBYTECODE=1
+export PROJ_DATA=/glade/u/apps/opt/conda/envs/npl/share/proj
+/glade/u/apps/opt/conda/envs/npl/bin/python -u S1_Z_anomaly.py --stage merge

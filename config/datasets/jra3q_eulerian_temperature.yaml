@@ -1,0 +1,27 @@
+source: JMA JRA-3Q, NCAR GDEX d640000
+reference: https://gdex.ucar.edu/datasets/d640000/
+format: https://jra.kishou.go.jp/JRA-3Q/document/JRA-3Q_TL479_format_en.pdf
+root: /gdex/data/d640000
+grid: expanded N240 Gaussian, 480 latitudes by 960 longitudes, 0.375 degrees along a latitude circle
+coordinates: {time: time, pressure: pressure_level, model_level: hybrid_level, lat: lat, lon: lon}
+input_frequency: 6-hour analyses, 6-hour mean heating, and hourly forecast surface pressure
+# Times of the heating records identify forecast initialization. The interval is [0, 6] h.
+variables:
+  T: [anl_p, tmp-pres-an-gauss, K]
+  U: [anl_p, ugrd-pres-an-gauss, 'm s-1']
+  V: [anl_p, vgrd-pres-an-gauss, 'm s-1']
+  OMEGA: [anl_p, vvel-pres-an-gauss, 'Pa s-1']
+  PS: [anl_surf, pres-sfc-an-gauss, Pa]
+  PS_FC: [fcst_surf, pres-sfc-fc-gauss, Pa]
+  SW: [fcst_phy3m, ttswr6have-hyb-fc-gauss, 'K s-1']
+  LW: [fcst_phy3m, ttlwr6have-hyb-fc-gauss, 'K s-1']
+  VD: [fcst_phy3m, vdfhr6have-hyb-fc-gauss, 'K s-1']
+  CONV: [fcst_phy3m, cnvhr6have-hyb-fc-gauss, 'K s-1']
+  LS: [fcst_phy3m, lrghr6have-hyb-fc-gauss, 'K s-1']
+forecast_midpoint_variables:
+  T: [fcst_p, tmp-pres-fc-gauss, K]
+  U: [fcst_p, ugrd-pres-fc-gauss, 'm s-1']
+  V: [fcst_p, vgrd-pres-fc-gauss, 'm s-1']
+  OMEGA: [fcst_p, vvel-pres-fc-gauss, 'Pa s-1']
+pilot_dynamical_tendency: [fcst_phy3m, adhr6have-hyb-fc-gauss, 'K s-1']
+land_mask: tl479_land/194709/jra3q.tl479_land.2_0_0.land-sfc-cn-gauss.1947090100_1947090100.nc

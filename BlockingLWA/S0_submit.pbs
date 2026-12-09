@@ -1,0 +1,83 @@
+#!/bin/bash -l
+#PBS -N jra3q_z500
+#PBS -A UPUR0028
+#PBS -q casper@casper-pbs
+#PBS -l select=1:ncpus=32:mem=64GB
+#PBS -l walltime=12:00:00
+set -euo pipefail
+module reset
+module load cdo/2.5.2
+export OMP_NUM_THREADS=1
+
+# Read the unique scalar keys in the existing project YAML files.
+code_root="$(realpath "${BHWT_CODE_ROOT:-${PBS_O_WORKDIR:-$PWD}}")"
+while [[ ! -d "$code_root/config/variations" ]]; do
+    if [[ "$code_root" == / ]]; then
+        printf '%s\n' 'Set BHWT_CODE_ROOT to the public code repository or submit from within it.' >&2
+        exit 1
+    fi
+    code_root="$(dirname "$code_root")"
+done
+cd "$code_root/BlockingLWA"
+value() {
+    awk -v key="$2" '$1 == key ":" {gsub(/["\047]/, "", $2); print $2; exit}' "$1"
+}
+variation=$(realpath "${CONFIG:-../config/variations/BlockingLWA_daily_AS_1980_2025.yaml}")
+dataset="$(dirname "$variation")/$(value "$variation" dataset_config)"
+start=${START:-$(value "$variation" start)}
+end=${END:-$(value "$variation" end)}
+input=$(value "$dataset" root)/anl_p125
+output=${OUTPUT:-$(value "$variation" output_root)}
+mkdir -p "$output"
+tmp=$(mktemp -d "$output/.S0_XXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+
+# S0_submit_all.sh submits this template once for NH and once for SH.
+hemisphere=${HEMISPHERE:?Set HEMISPHERE=NH or SH}
+workers=$(value "$variation" s0_workers)
+case "$hemisphere" in
+    NH) south=0; north=90 ;;
+    SH) south=-90; north=0 ;;
+esac
+
+extract_month() {
+    local month=$1 source
+    for source in "$input/$month/"*hgt-pres-an-ll125*.nc; do
+        cdo -s -O --reduce_dim -f nc4 -b F32 \
+            -setname,Z500 -sellonlatbox,0,360,"$south","$north" \
+            -sellevel,500 -selname,hgt-pres-an-ll125 \
+            "$source" "$tmp/$(basename "$source")" || return 1
+    done
+}
+export -f extract_month
+export input tmp south north
+
+month=${start:0:7}-01
+last_month=${end:0:7}-01
+months=()
+while [[ "$month" < "$last_month" || "$month" == "$last_month" ]]; do
+    months+=("$(date -d "$month" +%Y%m)")
+    month=$(date -d "$month +1 month" +%Y-%m-%d)
+done
+# xargs waits for all month processes; any extraction failure prevents merging.
+printf '%s\n' "${months[@]}" | xargs -n 1 -P "$workers" bash -c 'extract_month "$1"' _
+
+# Identical prefixes followed by YYYYMMDDHH_YYYYMMDDHH: explicit chronological order.
+mapfile -t files < <(printf '%s\n' "$tmp/"*.nc | LC_ALL=C sort)
+outdir="$output/JRA3Q_${hemisphere}_${start//-/}_${end//-/}_6hourly_1p25deg_AS"
+mkdir -p "$outdir"
+path="$outdir/Z500_${outdir##*/}.nc"
+cdo -s -O --reduce_dim -f nc4 -b F32 -z zip_4 \
+    -seldate,"${start}T00:00:00","${end}T18:00:00" \
+    -mergetime "${files[@]}" "${path%.nc}.tmp.nc"
+mv "${path%.nc}.tmp.nc" "$path"
+echo "$hemisphere Z500 saved: $path"
+
+# Additional daily Z500 product; S1 still reads the 6-hourly file above.
+daily_dir="$output/JRA3Q_${hemisphere}_${start//-/}_${end//-/}_daily_1p25deg_AS"
+mkdir -p "$daily_dir"
+daily_path="$daily_dir/Z500_${daily_dir##*/}.nc"
+cdo -s -O -f nc4 -b F32 -z zip_4 \
+    -settime,00:00:00 -daymean "$path" "${daily_path%.nc}.tmp.nc"
+mv "${daily_path%.nc}.tmp.nc" "$daily_path"
+echo "$hemisphere daily Z500 saved: $daily_path"

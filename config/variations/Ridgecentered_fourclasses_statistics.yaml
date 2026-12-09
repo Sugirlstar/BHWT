@@ -1,0 +1,27 @@
+name: Ridgecentered_fourclasses_statistics
+classification_config: Ridgecentered_fourclasses_budget.yaml
+som_config: Ridgecentered_SOM2x2_z500_t2m_lonpm30_latpm20.yaml
+selection: all joint SOM2x2 summer ridge members; no peak+/-5 context exclusion
+composite:
+  day0: ridge peak day
+  center: fixed peak-day core intensity-weighted centroid
+  longitude_half_width: 30
+  latitude_half_width: 20
+  resolution_degrees: 1.25
+  weights: equal events; physical member means, not trained SOM weight vectors
+statistics:
+  peak_temperature: area-weighted mean within intersection of peak-day ridge area
+    and peak-centered SOM domain
+  daily_hw_fraction: area fraction of full daily ridge area with formal HW event_id>0,
+    then arithmetic mean of event days
+  daily_lwa: grid-value sum over full daily ridge area, then arithmetic mean of event
+    days; no area multiplication
+  propagation: sum signed eastward distances R*cos(mean adjacent centroid latitude)*wrapped_dlon
+    divided by (duration_days-1)*86400; westward negative
+  earth_radius_m: 6371000.0
+  missing: retain missing metrics; do not replace with zero; save valid-day and valid-grid
+    coverage
+  pdf: Gaussian KDE in original units; Scott bandwidth; reflect at minimum retained
+    duration for duration, at zero for LWA, and at 0 and 1 for HW fraction
+output:
+  figure_root: figs/Ridgecentered

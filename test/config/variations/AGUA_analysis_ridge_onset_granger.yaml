@@ -1,0 +1,47 @@
+ridge_config: Ridgecentered_global_1980_2025_z100_area500000_watershed.yaml
+matching_config: AGUA_analysis_ridge_heatwave_frequency.yaml
+lwa_source_config: AGUA_analysis_NH_peak_t2m.yaml
+region: NH
+months: all
+input_frequency: daily
+window_days: [-3, 3]
+archive_boundary: retain days outside the archive as NA and fit with the remaining consecutive defined dates
+matching: use the existing strict daily overlap fraction relative to the full heatwave area, on any tracked ridge day
+heatwave_selection: global year-round tracks that pass the existing physical duration and area criteria
+footprint:
+  before_onset: use the same ridge's onset-day watershed footprint
+  within_lifetime: use each day's tracked watershed footprint
+  after_end: use the same ridge's end-day watershed footprint
+  temperature_domain: intersection with the same-day footprints of heatwaves matched to that ridge
+  empty_intersection: NA
+fixed_box:
+  center: peak-day tracked ridge core centroid
+  half_width_degrees: 10
+  longitude: periodic
+  bounds: include native grid centers within or on the box boundary
+  temperature_domain: every grid cell in the box
+variables:
+  lwa: LWA_A
+  temperature: positive part of daily T2m minus the local calendar-day P90 from the heatwave catalogue
+spatial_weighting: spherical grid-cell area
+statistics:
+  directions: [LWA_A to T2m exceedance, T2m exceedance to LWA_A]
+  lag_orders_days: [1, 2]
+  model: pooled linear autoregression with alignment-relative day and alignment calendar month effects
+  lag_rows: require consecutive days with both variables defined within a single ridge
+  covariance_clusters: ridge alignment calendar year
+  p_value_adjustment: Holm across directions and domains within each lag order
+alignments:
+  onset:
+    anchor_column: start
+    output_directory: ridge_onset_m3p3_LWA_A_T2m_exceedance_granger
+  end:
+    anchor_column: end
+    output_directory: ridge_end_m3p3_LWA_A_T2m_exceedance_granger
+stage_comparison:
+  output_directory: ridge_onset_vs_end_m3p3_LWA_A_T2m_exceedance_granger
+  standardization: pooled regression-row standard deviations across onset and end for each predictor lag and outcome
+  stage_inference: retain each stage's own clustering and Holm adjustment for the Granger tests
+  stage_individual_p_value_adjustment: Holm across all 12 individual lag coefficients within each stage
+  contrast_inference: fully interacted stacked OLS with both stages of each ridge clustered by onset calendar year
+  contrast_p_value_adjustment: separate Holm families for all 8 joint tests and all 12 individual lag contrasts

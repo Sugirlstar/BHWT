@@ -1,0 +1,100 @@
+name: Heatwave_NH_daily_MJJAS_1980_2025
+dataset_config: ../datasets/jra3q_t2m_daily.yaml
+input:
+  file: /glade/derecho/scratch/yanjunhu/BHWT/CaseStudy/JRA3Q_global_19800101_20251231_daily_1p25deg_AS/t2m_JRA3Q_global_19800101_20251231_daily_1p25deg_AS.nc
+  variable: t2m
+time:
+  start: '1980-01-01'
+  end: '2025-12-31'
+region:
+  latitude_min: 0
+  latitude_max: 90
+  longitude_min: 0
+  longitude_max: 358.75
+climatology:
+  baseline_start: '1980-01-01'
+  baseline_end: '2025-12-31'
+  half_window_days: 7
+  percentile: 90
+  leap_day: feb28
+  quantile_method: linear
+  detrending: none
+identification:
+  months:
+  - 5
+  - 6
+  - 7
+  - 8
+  - 9
+  connectivity: 4
+  periodic_longitude: true
+  minimum_area_km2: 1000000
+  minimum_duration_days: 3
+  center_weighting: exceedance_only_spherical_unit_vector
+  matching: geometric_mean_overlap_and_great_circle_distance
+  require_JJA_day: false
+  land_mask: none
+  earth_radius_km: 6371
+  minimum_daily_object_area_km2: 50000
+processing:
+  latitude_chunk: 6
+output:
+  data_root: /glade/derecho/scratch/yanjunhu/BHWT/Heatwave
+  directory: JRA3Q_NH_19800101_20251231_daily_1p25deg_MJJAS
+  suffix: p90_area1e6km2
+  figure_root: figs/Heatwave
+conditional_probability:
+  hemisphere: NH
+  blocking_directory: /glade/derecho/scratch/yanjunhu/BHWT/data/BlockingLWA/JRA3Q_NH_19800101_20251231_daily_1p25deg_AS
+  method: upstream_event_matched_blocking_day_fraction
+  blocking_type: 1
+  overlap_fraction: 0.1
+  overlap_comparison: strictly_greater
+  overlap_weighting: gridpoint_count
+  matching_days: any_day_of_heatwave
+  numerator: full_lifecycle_daily_union_of_matched_blocking
+  denominator: all_year_daily_union_of_all_ridge_blocking
+  zero_blocking_days: missing
+blocking_given_heatwave:
+  blocking_type: 1
+  method: same_gridpoint_same_day
+  denominator: heatwave_days_in_selected_summers
+  numerator: joint_heatwave_and_ridge_blocking_days_in_selected_summers
+  overlapping_events: daily_union
+  zero_heatwave_days: missing
+global_tracking_config: Heatwave_global_daily_AS_1980_2025.yaml
+peak:
+  metric: intensity_K_km2
+  hemisphere_position: centroid
+  position_for_star: maximum_t2m_anomaly_diagnostic_only
+  ties: earliest day then first ascending lat/lon gridpoint
+  equator_assignment: NH
+  undefined_centroid: unassigned; excluded from summer selection
+  composite_center: exceedance_only_spherical_centroid
+algorithm:
+  minimum_projected_area_km2: 1000000
+  projected_area_comparison: '>='
+  minimum_maximum_daily_area_km2: 1000000
+  maximum_daily_area_comparison: '>'
+  minimum_duration_days: 3
+  maximum_missing_days: 0
+  object_area_filter: before tracking; excluded raw masks/diagnostics retained with
+    track_id=0
+  maximum_definition: save raw T2m, T2m anomaly, and exceedance maxima separately
+  centroid_area_weighting: false
+  context_objects: all global calendar days; no pretracking hemisphere or month clipping
+  long_track_days:
+  - 15
+  - 30
+  long_track_comparison: '>'
+  split_merge_ties: descending geometric-mean overlap, descending intersection area,
+    earlier track start, lower track ID, lower object IDs
+  reference: Zhang et al. 2025, GRL, DOI 10.1029/2024GL114398 (background); user-specified
+    geometric-mean overlap, centroid-distance and identity rules
+  overlap_metric: geometric_mean
+  overlap_threshold: 0.4
+  overlap_comparison: '>='
+  minimum_daily_object_area_km2: 50000
+  daily_object_area_comparison: '>='
+  maximum_centroid_distance_km: 2000
+  centroid_distance_comparison: <=

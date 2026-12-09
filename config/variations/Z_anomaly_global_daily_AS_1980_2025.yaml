@@ -1,0 +1,29 @@
+name: Z_anomaly_global_daily_AS_1980_2025
+dataset_config: ../datasets/jra3q_geopotential_height.yaml
+time:
+  start: "1980-01-01"
+  end: "2025-12-31"
+climatology:
+  baseline_start: "1980-01-01"
+  baseline_end: "2025-12-31"
+  rolling_months: 3
+  remove_instantaneous_zonal_mean: true
+  monthly_weighting: equal
+  rolling_min_periods: full_window
+processing:
+  workers: 32
+  input_frequency: 6hourly
+  calculation_frequency: 6hourly
+  output_frequency: daily
+  daily_hours_utc: [0, 6, 12, 18]
+  missing_values: error
+  compression_level: 4
+  storage_dtype: float32
+  calculation_dtype: float64
+  scale_height_m: 7000
+  pressure_reference_hpa: 1000
+output:
+  root: /glade/derecho/scratch/yanjunhu/BHWT/preprocessing
+  layout: JRA3Q_start_end_daily_1p25deg_AS
+  field: Z_anomaly
+  retain_monthly_shards: true

@@ -1,0 +1,75 @@
+#!/bin/bash -l
+#PBS -N heatwave_t2m_daily
+#PBS -A UPUR0028
+#PBS -q casper@casper-pbs
+#PBS -l select=1:ncpus=32:mem=64GB
+#PBS -l walltime=08:00:00
+set -euo pipefail
+module reset
+module load cdo/2.5.2
+export OMP_NUM_THREADS=1
+code_root="$(realpath "${BHWT_CODE_ROOT:-${PBS_O_WORKDIR:-$PWD}}")"
+while [[ ! -d "$code_root/config/variations" ]]; do
+    if [[ "$code_root" == / ]]; then
+        printf '%s\n' 'Set BHWT_CODE_ROOT to the public code repository or submit from within it.' >&2
+        exit 1
+    fi
+    code_root="$(dirname "$code_root")"
+done
+cd "$code_root/Heatwave"
+config=$(realpath "${T2M_CONFIG:-../config/variations/Heatwave_t2m_preprocessing_global_daily_AS_1980_2025.yaml}")
+read_config() {
+  /glade/u/apps/opt/conda/envs/npl/bin/python - "$config" "$1" <<'PY'
+import sys, yaml
+cfg = yaml.safe_load(open(sys.argv[1]))
+keys = sys.argv[2].split(".")
+value = cfg
+for key in keys:
+    value = value[key]
+print(value)
+PY
+}
+start=$(read_config time.start)
+end=$(read_config time.end)
+dataset_config=$(read_config dataset_config)
+dataset_config=$(realpath "$(dirname "$config")/$dataset_config")
+input_root=$(/glade/u/apps/opt/conda/envs/npl/bin/python - "$dataset_config" <<'PY'
+import sys, yaml
+print(yaml.safe_load(open(sys.argv[1]))["input"]["root"])
+PY
+)
+group=$(read_config input.t2m_group)
+variable=$(read_config input.t2m_variable)
+workers=$(read_config processing.t2m_workers)
+data_root=$(read_config output.data_root)
+directory=$(read_config output.directory)
+daily_file=$(read_config output.daily_t2m_file)
+outdir="$data_root/$directory"
+mkdir -p "$outdir"
+tmp=$(mktemp -d "$outdir/.S0_t2m_XXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+
+extract_month() {
+  local month=$1 source
+  for source in "$input_root/$group/$month/"*"$variable"*.nc; do
+    cdo -s -O -f nc4 -b F32 -z zip_4 \
+      -settime,00:00:00 -daymean -setname,t2m -selname,"$variable" \
+      "$source" "$tmp/$(basename "$source")" || return 1
+  done
+}
+export -f extract_month
+export input_root group variable tmp
+month=${start:0:7}-01
+last_month=${end:0:7}-01
+months=()
+while [[ "$month" < "$last_month" || "$month" == "$last_month" ]]; do
+  months+=("$(date -d "$month" +%Y%m)")
+  month=$(date -d "$month +1 month" +%Y-%m-%d)
+done
+printf '%s\n' "${months[@]}" | xargs -n 1 -P "$workers" bash -c 'extract_month "$1"' _
+mapfile -t files < <(printf '%s\n' "$tmp/"*.nc | LC_ALL=C sort)
+target="$outdir/$daily_file"
+cdo -s -O -f nc4 -b F32 -z zip_4 \
+  -seldate,"$start","$end" -mergetime "${files[@]}" "$target.tmp.nc"
+mv "$target.tmp.nc" "$target"
+echo "Saved global daily T2m: $target"

@@ -1,0 +1,22 @@
+#!/bin/bash -l
+#PBS -N theta_climatology
+#PBS -A UPUR0028
+#PBS -q casper@casper-pbs
+#PBS -l select=1:ncpus=1:mem=8GB
+#PBS -l walltime=12:00:00
+set -euo pipefail
+module reset
+code_root="$(realpath "${BHWT_CODE_ROOT:-${PBS_O_WORKDIR:-$PWD}}")"
+while [[ ! -d "$code_root/config/variations" ]]; do
+    if [[ "$code_root" == / ]]; then
+        printf '%s\n' 'Set BHWT_CODE_ROOT to the public code repository or submit from within it.' >&2
+        exit 1
+    fi
+    code_root="$(dirname "$code_root")"
+done
+cd "$code_root/QGPVLWA_budget"
+if [[ "${MERGE:-0}" == 1 ]]; then
+ /glade/u/apps/opt/conda/envs/npl/bin/python -u S4_theta_climatology.py --merge
+else
+ /glade/u/apps/opt/conda/envs/npl/bin/python -u S4_theta_climatology.py --month "$MONTH"
+fi

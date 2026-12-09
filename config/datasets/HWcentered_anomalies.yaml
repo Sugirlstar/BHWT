@@ -1,0 +1,24 @@
+id: JRA3Q_HWcentered_anomalies
+source: JRA-3Q, NCAR GDEX d640000
+reference: https://gdex.ucar.edu/datasets/d640000/
+coordinates: {time: time, latitude: lat, longitude: lon, pressure: pressure_level}
+resolution: {input: daily, calculation: daily_event_peak, output: event_and_som_node, spatial: 1.25deg}
+t2m:
+  producer: CaseStudy/S1_global_t2m_anomaly.py
+  variable: t2m_anomaly
+  units: K
+  baseline: 1980-2025
+  anomaly: Daily mean T2m minus circular +/-7-day calendar-day climatology; leap day maps to February 28; no detrending
+z500:
+  producer: preprocessing/S1_Z_anomaly.py
+  variable: Z_anomaly
+  pressure_level: 500 hPa
+  units: m
+  baseline: 1980-2025
+  anomaly: Remove instantaneous zonal mean, then subtract centered three-month-smoothed monthly climatology; diagnose at 6-hourly frequency then daily average
+heatwave:
+  producer: Heatwave/S1_identify_heatwave.py
+  variable: event_id
+  NH: MJJAS, 1980-2025
+  SH: NDJFM, November 1980 through March 2025, January-year 1981-2025
+  threshold: p90, connected area >=1000000 km2, duration >=3 days

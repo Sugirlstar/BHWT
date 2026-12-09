@@ -1,0 +1,20 @@
+id: jra3q_t2m_daily
+name: JRA-3Q daily mean 2-m temperature
+source_config: jra3q.yaml
+raw_input:
+  root: /gdex/data/d640000
+  file_pattern: anl_surf125/*/*tmp2m-hgt-an-ll125*.nc
+  variable: tmp2m-hgt-an-ll125
+  units: K
+  temporal_resolution: 6hourly
+  spatial_resolution: 1.25 degree regular latitude/longitude
+processed_input:
+  producer: CaseStudy/S0_global_t2m_daily.pbs
+  variable: t2m
+  coordinates: {time: time, latitude: lat, longitude: lon}
+  units: K
+  temporal_resolution: daily
+  operation: mean of four 6-hourly analyses per UTC day
+  spatial_resolution: 1.25 degree regular latitude/longitude
+  coverage: global, 1980-01-01 through 2025-12-31
+reference: JRA-3Q; source archive NCAR GDEX d640000 (https://gdex.ucar.edu/datasets/d640000/)

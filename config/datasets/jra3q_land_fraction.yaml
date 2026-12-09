@@ -1,0 +1,11 @@
+id: jra3q_native_land_fraction
+source: https://gdex.ucar.edu/datasets/d640000/
+path: /gdex/data/d640000/ll125_land/194709/jra3q.ll125_land.2_0_0.land-sfc-cn-ll125.1947090100_1947090100.nc
+variable: land-sfc-cn-ll125
+units: '1'
+coordinates: {latitude: lat, longitude: lon, time: time}
+frequency: static
+resolution_degrees: 1.25
+native_latitude_order: descending
+analysis_latitude_order: ascending
+classification: peak_day_native_ridge_full_area_spherical_cell_area_weighted_fraction

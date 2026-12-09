@@ -1,0 +1,78 @@
+id: jra3q
+name: JRA-3Q
+member: null
+input:
+  root: /gdex/data/d640000
+  manifest_prefix: jra3q
+resolution: {lon: 1.25, lat: 1.25}
+# Retain all available pressure levels.
+coordinates: {time: time, level: pressure_level, lat: lat, lon: lon}
+# file_pattern is relative to input.root and matches all file segments in each monthly directory.
+# Temporal resolution: 6-hourly.
+# Heating rates are 6-hour averages.
+# outputname specifies the name to use when saving processed output files.
+variables:
+  anl_p125_ugrd:  # Zonal wind
+    group: anl_p125
+    code: "0_2_2"
+    grid: ll125
+    variable: ugrd-pres-an-ll125
+    file_pattern: "anl_p125/*/jra3q.anl_p125.0_2_2.ugrd-pres-an-ll125.*.nc"
+    units: "m s-1"
+    outputname: "U"
+  anl_p125_vgrd:  # Meridional wind
+    group: anl_p125
+    code: "0_2_3"
+    grid: ll125
+    variable: vgrd-pres-an-ll125
+    file_pattern: "anl_p125/*/jra3q.anl_p125.0_2_3.vgrd-pres-an-ll125.*.nc"
+    units: "m s-1"
+    outputname: "V"
+  anl_p125_tmp:  # Temperature
+    group: anl_p125
+    code: "0_0_0"
+    grid: ll125
+    variable: tmp-pres-an-ll125
+    file_pattern: "anl_p125/*/jra3q.anl_p125.0_0_0.tmp-pres-an-ll125.*.nc"
+    units: "K"
+    outputname: "T"
+  fcst_phyp125_lrghr:  # Large-scale condensation heating rate
+    group: fcst_phyp125
+    code: "0_194_2"
+    grid: ll125
+    variable: lrghr6have-pres-fc-ll125
+    file_pattern: "fcst_phyp125/*/jra3q.fcst_phyp125.0_194_2.lrghr6have-pres-fc-ll125.*.nc"
+    units: "K s-1"
+    outputname: "LRGHR"
+  fcst_phyp125_cnvhr:  # Convective heating rate
+    group: fcst_phyp125
+    code: "0_194_3"
+    grid: ll125
+    variable: cnvhr6have-pres-fc-ll125
+    file_pattern: "fcst_phyp125/*/jra3q.fcst_phyp125.0_194_3.cnvhr6have-pres-fc-ll125.*.nc"
+    units: "K s-1"
+    outputname: "CNVHR"
+  fcst_phyp125_ttswr:  # Temperature tendency due to shortwave radiation
+    group: fcst_phyp125
+    code: "0_0_22"
+    grid: ll125
+    variable: ttswr6have-pres-fc-ll125
+    file_pattern: "fcst_phyp125/*/jra3q.fcst_phyp125.0_0_22.ttswr6have-pres-fc-ll125.*.nc"
+    units: "K s-1"
+    outputname: "TTSWR"
+  fcst_phyp125_ttlwr:  # Temperature tendency due to longwave radiation
+    group: fcst_phyp125
+    code: "0_0_23"
+    grid: ll125
+    variable: ttlwr6have-pres-fc-ll125
+    file_pattern: "fcst_phyp125/*/jra3q.fcst_phyp125.0_0_23.ttlwr6have-pres-fc-ll125.*.nc"
+    units: "K s-1"
+    outputname: "TTLWR"
+  fcst_phyp125_vdfhr:  # Vertical diffusion heating rate
+    group: fcst_phyp125
+    code: "0_194_4"
+    grid: ll125
+    variable: vdfhr6have-pres-fc-ll125
+    file_pattern: "fcst_phyp125/*/jra3q.fcst_phyp125.0_194_4.vdfhr6have-pres-fc-ll125.*.nc"
+    units: "K s-1"
+    outputname: "VDFHR"

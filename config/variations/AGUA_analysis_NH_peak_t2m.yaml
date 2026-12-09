@@ -1,0 +1,60 @@
+input:
+  scope: JRA3Q_19800101_20251231_daily_1p25deg_AS
+  scratch_root: /glade/derecho/scratch/yanjunhu/BHWT
+  t2m_source_config: hotcoldRidge.yaml
+  classification_module: CAPEcal
+  classification_directory: ridge_lifecycle_lonpm30_latpm30
+selection:
+  hemisphere: NH
+  peak_months:
+    Summer: [5, 6, 7, 8, 9]
+    Winter: [11, 12, 1, 2, 3]
+  land_fraction_minimum: 0.5
+  winter_year: November and December assigned to the following calendar year
+frequency: {input: daily, calculation: one peak day per event, output: one geographic composite per season and surface group}
+composite:
+  variable: t2m_anomaly
+  grid: native NH geographic 1.25-degree grid
+  weighting: equal per event, including multiple events on the same date
+  marker_center: peak-day tracked core spherical centroid
+output:
+  scope: JRA3Q_NH_19800101_20251231_daily_1p25deg_AS
+ridge_frequency:
+  calendar_start: '1980-01-01'
+  calendar_end: '2025-12-31'
+  mask: full daily ridge area
+  numerator: union of same-season ridge days within each peak-season and surface group
+  denominator: all calendar days in the corresponding season
+lifecycle_t2m:
+  variable: t2m_anomaly
+  weighting: pool all daily basin grid cells over the entire lifecycle, weighted by spherical cell area
+  window: inclusive tracked lifetime, regardless of day-by-day month or hemisphere
+  distribution_weighting: equal per event within each peak-season and surface group
+peak_evolution:
+  lags_days: [-5, 7]
+  z500_lwa_root: /glade/derecho/scratch/yanjunhu/BHWT/data/BlockingLWA
+  z500_lwa_variable: LWA
+  mask: each day's tracked watershed basin; only days within the event lifetime
+  plotted_lwa: unweighted sum of grid-cell Z500-LWA values
+  saved_lwa_mean_weighting: spherical grid-cell area
+  temperature_weighting: spherical grid-cell area over the full daily basin for both ridge types
+  composite_weighting: equal per event for each group and lag with a defined value
+end_evolution:
+  lags_days: [-5, 10]
+  domain: {longitude_half_width: 20, latitude_half_width: 10, resolution_degrees: 1.25}
+  center: fixed tracking-core centroid on the end day
+  archive_boundary: require all lags within the source archives
+  lwa_reduction: unweighted sum of grid-cell Z500-LWA values in the box
+  temperature_weighting: spherical grid-cell area over the full box
+  composite_weighting: equal per event, fixed cohort at every lag
+peak_lwa_budget:
+  source_config: hotcoldRidge.yaml
+  mask: full daily watershed region during the tracked lifetime
+  reduction: grid-cell sum for LWA and all tendency terms, followed by equal-event means
+  lags: reuse peak_evolution.lags_days
+peak_lwa_closure:
+  time_derivative: centered daily finite difference on the same-day ridge mask
+  archive_endpoints: one-sided daily difference when centered dates fall outside the archive
+  residual: fixed-mask LWA tendency minus the sum of eight daily tendency terms
+  moving_mask_diagnostic: centered difference using adjacent daily masks when both exist
+  outputs: event-day and per-event scores over the plotted peak-relative window

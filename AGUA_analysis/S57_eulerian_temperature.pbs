@@ -1,0 +1,24 @@
+#!/bin/bash -l
+#PBS -A UPUR0028
+#PBS -q casper@casper-pbs
+#PBS -j oe
+set -euo pipefail
+code_root="$(realpath "${BHWT_CODE_ROOT:-${PBS_O_WORKDIR:-$PWD}}")"
+while [[ ! -d "$code_root/config/variations" ]]; do
+    if [[ "$code_root" == / ]]; then
+        printf '%s\n' 'Set BHWT_CODE_ROOT to the public code repository or submit from within it.' >&2
+        exit 1
+    fi
+    code_root="$(dirname "$code_root")"
+done
+cd "$code_root/AGUA_analysis"
+export MPLBACKEND=Agg OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+export PROJ_DATA=/glade/u/apps/opt/conda/envs/npl/share/proj
+python=/glade/u/apps/opt/conda/envs/npl/bin/python
+case "$BUDGET_STAGE" in
+    annual) exec "$python" -Bu S57_eulerian_temperature.py "$PBS_ARRAY_INDEX" ;;
+    anomaly) exec "$python" -Bu S58_eulerian_temperature_products.py anomaly --year "$PBS_ARRAY_INDEX" ;;
+    climatology|events|validate-pilot|diagnose-pilot|selection-check|inventory)
+        exec "$python" -Bu S58_eulerian_temperature_products.py "$BUDGET_STAGE" ;;
+    *) exit 2 ;;
+esac

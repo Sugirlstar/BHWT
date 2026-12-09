@@ -1,0 +1,14 @@
+ridge_config: Ridgecentered_global_1980_2025_z100_area500000.yaml
+heatwave_config: Heatwave_global_daily_AS_1980_2025_centroid500km.yaml
+region: NH
+minimum_daily_overlap_fraction: 0.10
+overlap_comparison: strict greater than
+overlap_area: spherical cell area relative to full daily heatwave footprint
+event_match: any date with any individual NH ridge
+ridge_frequency: full ridge masks, grouped by peak month and counted on in-season dates
+heatwave_frequency: full daily footprints of matched events, grouped by calendar date
+denominator: all calendar days in each displayed period
+blocking:
+  directory: /glade/derecho/scratch/yanjunhu/BHWT/data/BlockingLWA/JRA3Q_NH_19800101_20251231_daily_1p25deg_AS
+  type: 1
+  land_fraction_minimum: 0.5

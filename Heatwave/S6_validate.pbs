@@ -1,0 +1,19 @@
+#!/bin/bash -l
+#PBS -N HW_global_check
+#PBS -A UPUR0028
+#PBS -q casper@casper-pbs
+#PBS -l select=1:ncpus=1:mem=32GB
+#PBS -l walltime=06:00:00
+set -euo pipefail
+module reset
+code_root="$(realpath "${BHWT_CODE_ROOT:-${PBS_O_WORKDIR:-$PWD}}")"
+while [[ ! -d "$code_root/config/variations" ]]; do
+    if [[ "$code_root" == / ]]; then
+        printf '%s\n' 'Set BHWT_CODE_ROOT to the public code repository or submit from within it.' >&2
+        exit 1
+    fi
+    code_root="$(dirname "$code_root")"
+done
+cd "$code_root/Heatwave"
+config=${CONFIG:-../config/variations/Heatwave_global_daily_AS_1980_2025_centroid500km.yaml}
+/glade/u/apps/opt/conda/envs/npl/bin/python -u S6_validate_identification.py --config "$config" --work-root "${WORK_ROOT:-/glade/derecho/scratch/yanjunhu/BHWT/.Heatwave_rebuild}"

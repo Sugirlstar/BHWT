@@ -1,0 +1,22 @@
+#!/bin/bash -l
+#PBS -A UPUR0028
+#PBS -q casper@casper-pbs
+#PBS -j oe
+set -euo pipefail
+code_root="$(realpath "${BHWT_CODE_ROOT:-${PBS_O_WORKDIR:-$PWD}}")"
+while [[ ! -d "$code_root/config/variations" ]]; do
+    if [[ "$code_root" == / ]]; then
+        printf '%s\n' 'Set BHWT_CODE_ROOT to the public code repository or submit from within it.' >&2
+        exit 1
+    fi
+    code_root="$(dirname "$code_root")"
+done
+cd "$code_root/AGUA_analysis"
+export MPLBACKEND=Agg OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+export PROJ_DATA=/glade/u/apps/opt/conda/envs/npl/share/proj
+py=/glade/u/apps/opt/conda/envs/npl/bin/python
+case "$HADV_STAGE" in
+    pilot) exec "$py" -Bu S77_hadv_decomposition.py pilot ;;
+    partial|climatology|evaluate|early) exec "$py" -Bu S77_hadv_decomposition.py "$HADV_STAGE" "$PBS_ARRAY_INDEX" ;;
+    figures) exec "$py" -Bu S78_plot_hadv_decomposition.py ;;
+esac

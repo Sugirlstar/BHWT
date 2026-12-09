@@ -1,0 +1,30 @@
+dataset: jra3q_eulerian_temperature.yaml
+years: [1980, 2025]
+region: {lat: [0, 90], lon: [0, 360]}
+target_season: [5, 6, 7, 8, 9]
+daily_period: ['04-01', '10-31']
+calculation_frequency_hours: 6
+output_frequency: daily
+daily_time_bounds: '[00 UTC, next 00 UTC)'
+advection_time_quadrature: 'Simpson quadrature; 0 and 6 h analyses and +3 h forecast'
+vertical_mass_rule: trapezoid over the fixed layer
+common_mask: require all terms at all levels and all four intervals; exclude below-ground stencils
+pressure_hpa: [800, 825, 850, 875, 900, 925, 950, 975]
+upper_derivative_padding_hpa: 775
+earth_radius_m: 6371000
+gas_constant: 287.04
+specific_heat: 1004.6
+climatology:
+  half_window_days: 7
+  leap_day: feb28
+  detrending: none
+events:
+  ridge_config: Ridgecentered_global_1980_2025_z100_area500000_watershed.yaml
+  half_width_degrees: 15
+  lags: [-5, 7]
+  ranking: original S17_peak_lwa_budget.py Figure 4 selection
+output:
+  scratch_root: /glade/derecho/scratch/yanjunhu/BHWT
+  directory: JRA3Q_NH_19800401_20251031_daily_N240_AprOct
+  figure_directory: figs/AGUA_analysis/JRA3Q_NH_19800101_20251231_daily_1p25deg_AS_z100_area500000_watershed/Eulerian_temperature_budget
+pilot: {start: '2023-07-13', end: '2023-07-18'}
